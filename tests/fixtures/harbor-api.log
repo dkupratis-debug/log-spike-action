@@ -1,0 +1,11 @@
+2024-03-01T12:00:01Z INFO harbor-api listening
+2024-03-01T12:00:02Z ERROR harbor-api connection refused
+2024-03-01T12:00:03.456Z CRITICAL harbor-api disk full
+2024-03-01T12:00:04+00:00 FATAL harbor-api aborted startup
+2024-03-01T13:00:00+01:00 ERROR harbor-api shifted clock
+2024-03-01 12:00:05 WARNING harbor-api queue delay
+2024-03-01 12:00:06,789 ERROR harbor-api job failed
+Traceback (most recent call last):
+  File "harbor_api.py", line 12, in serve
+    raise RuntimeError("nope")
+INFO harbor-api still fine
