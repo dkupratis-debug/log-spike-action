@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import statistics
+import heapq
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -107,25 +107,25 @@ def detect_spikes(
 
     windows: list[Window] = []
     spikes_list: list[Spike] = []
-    earlier: list[int] = []
+    baseline = _RunningMedian()
     for key in sorted(buckets):
         count = buckets[key]
         start = datetime.fromtimestamp(key * window_seconds, tz=UTC)
         end = start + timedelta(seconds=window_seconds)
         windows.append(Window(start=start, end=end, count=count))
-        baseline = float(statistics.median(earlier)) if earlier else None
-        reason = _reason(count, threshold, multiplier, baseline)
+        median = baseline.median()
+        reason = _reason(count, threshold, multiplier, median)
         if reason is not None:
             spikes_list.append(
                 Spike(
                     start=start,
                     end=end,
                     count=count,
-                    baseline_median=baseline,
+                    baseline_median=median,
                     reason=reason,
                 )
             )
-        earlier.append(count)
+        baseline.add(count)
 
     return Detection(
         spikes=tuple(spikes_list),
@@ -151,6 +151,32 @@ def _validate(window_seconds: int, threshold: int, multiplier: float) -> None:
         raise ValueError("multiplier must be zero or greater")
     if multiplier < 0:
         raise ValueError("multiplier must be zero or greater")
+
+
+class _RunningMedian:
+    """Median of the counts added so far.
+
+    Two heaps keep the update at logarithmic cost. The result matches
+    ``statistics.median``: the middle value, or the average of the two middle
+    values when the count is even.
+    """
+
+    def __init__(self) -> None:
+        self._low: list[int] = []
+        self._high: list[int] = []
+
+    def add(self, value: int) -> None:
+        heapq.heappush(self._low, -value)
+        heapq.heappush(self._high, -heapq.heappop(self._low))
+        if len(self._high) > len(self._low):
+            heapq.heappush(self._low, -heapq.heappop(self._high))
+
+    def median(self) -> float | None:
+        if not self._low:
+            return None
+        if len(self._low) > len(self._high):
+            return float(-self._low[0])
+        return (-self._low[0] + self._high[0]) / 2
 
 
 def _reason(

@@ -1,5 +1,6 @@
 """Spike rules: threshold, multiplier, quiet traffic, and no timestamps."""
 
+import statistics
 from datetime import UTC, datetime
 
 import pytest
@@ -120,6 +121,21 @@ def test_threshold_still_flags_when_the_window_is_below_the_multiplier() -> None
     assert detection.spikes[0].count == 10
     assert detection.spikes[0].baseline_median == 4.0
     assert detection.spikes[0].reason == "threshold"
+
+
+def test_running_median_matches_statistics_median() -> None:
+    counts = [1, 4, 2, 9, 3, 3, 8, 1, 5, 7, 2, 6]
+    events = [
+        _event(minute, second)
+        for minute, count in enumerate(counts)
+        for second in range(count)
+    ]
+
+    detection = detect_spikes(events, threshold=10_000, multiplier=0)
+
+    assert [spike.baseline_median for spike in detection.spikes] == [
+        float(statistics.median(counts[:index])) for index in range(1, len(counts))
+    ]
 
 
 def test_even_number_of_earlier_windows_uses_the_averaged_median() -> None:
