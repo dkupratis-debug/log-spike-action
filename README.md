@@ -12,7 +12,7 @@ The scanner is the `log_spike` CLI. It uses Python 3.11 or newer and the standar
 
 ## Quick start
 
-This repository has no release tag, and it has no GitHub Marketplace listing. From another repository, pin a full commit SHA:
+Release `v1` is available, and this repository has no GitHub Marketplace listing. From another repository, use `@v1`, or pin a full commit SHA for extra safety:
 
 ```yaml
 name: Scan error spikes
@@ -31,7 +31,7 @@ jobs:
 
       - name: Scan logs for error spikes
         id: spikes
-        uses: dkupratis-debug/log-spike-action@<commit-sha>
+        uses: dkupratis-debug/log-spike-action@v1
         with:
           path: logs/**/*.log
 
@@ -39,7 +39,7 @@ jobs:
         run: echo "spikes=${{ steps.spikes.outputs.spike-count }}"
 ```
 
-Replace `<commit-sha>` with a commit from this repository, and point `path` at log files the job has already checked out or written. Checkout is required only so those files are in the workspace. The action's own code is fetched by `uses`.
+To pin a full commit SHA instead of `@v1`, replace `@v1` with a commit from this repository, and point `path` at log files the job has already checked out or written. Checkout is required only so those files are in the workspace. The action's own code is fetched by `uses`.
 
 In this repository, [`.github/workflows/example.yml`](.github/workflows/example.yml) checks out the tree and uses `uses: ./`, which runs the action from the working copy. That workflow is what CI runs for the sample logs.
 
