@@ -1,0 +1,76 @@
+name: Example
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  spike:
+    name: Sample log with a spike
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Scan the sample spike log
+        id: spike
+        uses: ./
+        with:
+          path: examples/logs/api-spike.log
+
+      - name: Check the spike outputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "${{ steps.spike.outputs.has-spike }}" = "true"
+          test "${{ steps.spike.outputs.spike-count }}" = "1"
+          report="${{ steps.spike.outputs.report-path }}"
+          test -s "$report"
+          grep -q "threshold+multiplier" "$report"
+          grep -q "sample-api request timeout" "$report"
+          grep -q "Log spike report" "$report"
+
+  quiet:
+    name: Sample log without a spike
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Scan the quiet sample
+        id: spike
+        uses: ./
+        with:
+          path: examples/logs/api-quiet.log
+          python-version: "3.11"
+          fail-on-spike: "true"
+
+      - name: Check that a quiet log does not fail the step
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "${{ steps.spike.outputs.has-spike }}" = "false"
+          test "${{ steps.spike.outputs.spike-count }}" = "0"
+          grep -q "No spike windows." "${{ steps.spike.outputs.report-path }}"
+
+  fail-on-spike:
+    name: Fail the step when a spike is found
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Scan and fail when a spike is found
+        id: spike
+        continue-on-error: true
+        uses: ./
+        with:
+          path: examples/logs/api-spike.log
+          fail-on-spike: "true"
+
+      - name: Confirm the scan step failed
+        shell: bash
+        run: test "${{ steps.spike.outcome }}" = "failure"
