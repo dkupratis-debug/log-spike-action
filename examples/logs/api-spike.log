@@ -1,0 +1,18 @@
+2024-03-01T12:00:01Z INFO sample-api listening
+2024-03-01T12:00:10Z ERROR sample-api request timeout
+2024-03-01T12:00:40Z ERROR sample-api request timeout
+2024-03-01T12:01:10Z ERROR sample-api connection reset
+2024-03-01T12:01:40Z ERROR sample-api connection reset
+2024-03-01T12:02:01Z ERROR sample-api request timeout
+2024-03-01T12:02:02Z ERROR sample-api request timeout
+2024-03-01T12:02:03Z ERROR sample-api request timeout
+2024-03-01T12:02:04Z ERROR sample-api request timeout
+2024-03-01T12:02:05Z ERROR sample-api request timeout
+2024-03-01T12:02:06Z ERROR sample-api request timeout
+2024-03-01T12:02:07Z ERROR sample-api connection reset
+2024-03-01T12:02:08Z ERROR sample-api connection reset
+2024-03-01T12:02:09Z ERROR sample-api connection reset
+2024-03-01T12:02:10Z ERROR sample-api connection reset
+2024-03-01T12:02:11Z ERROR sample-api request timeout
+2024-03-01T12:02:12Z ERROR sample-api request timeout
+2024-03-01T12:03:05Z INFO sample-api listening

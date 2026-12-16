@@ -1,0 +1,111 @@
+name: Log spike
+description: >-
+  Scan log files for error spikes and append a Markdown report to the job summary.
+author: David Kupratis
+
+branding:
+  icon: activity
+  color: orange
+
+inputs:
+  path:
+    description: >-
+      Log file or glob to scan, relative to the workspace unless absolute.
+      Put one path or glob per line to scan more than one. Each line is
+      passed to the CLI as --paths.
+    required: true
+  pattern:
+    description: >-
+      Regular expression that marks an error line. Same flag and default as
+      the CLI --pattern option.
+    required: false
+    default: "ERROR|CRITICAL|Traceback|FATAL"
+  window:
+    description: >-
+      Window size in seconds. Timestamped errors are counted in windows of
+      this length aligned to the Unix epoch. Same as the CLI --window option.
+    required: false
+    default: "60"
+  threshold:
+    description: >-
+      Count at or above this value is a spike. Logs with no timestamps are
+      compared with this threshold as a single total. Same as --threshold.
+    required: false
+    default: "10"
+  multiplier:
+    description: >-
+      Multiple of the median count of earlier windows that flags a spike.
+      The window under test is not part of its own median. Same as
+      --multiplier.
+    required: false
+    default: "3"
+  fail-on-spike:
+    description: >-
+      When true, the step exits 1 if a spike is found. The job summary and
+      outputs are still written. Default false, so a spike does not fail
+      the job unless you opt in. Same as the CLI --fail-on-spike flag.
+    required: false
+    default: "false"
+  report-path:
+    description: >-
+      File that receives the Markdown report. Empty writes a unique file
+      under RUNNER_TEMP/log-spike. The report-path output is the absolute
+      path of the file that was written, and the job summary receives the
+      same text.
+    required: false
+    default: ""
+  json-path:
+    description: >-
+      File that receives the JSON result. Same document as the CLI
+      --json-out flag. Empty writes a unique file under RUNNER_TEMP/log-spike.
+    required: false
+    default: ""
+  python-version:
+    description: >-
+      Python used to run the scanner. Must be 3.11 or newer. This is not a
+      CLI flag. The action runs actions/setup-python, which leaves this
+      Python on PATH for later steps in the same job.
+    required: false
+    default: "3.12"
+
+outputs:
+  spike-count:
+    description: >-
+      Number of spikes, as a decimal string. This is the length of the JSON
+      spikes array. A log with no timestamps counts as one spike when the
+      total meets the threshold, and zero otherwise.
+    value: ${{ steps.scan.outputs.spike-count }}
+  report-path:
+    description: >-
+      Absolute path of the Markdown report. The job summary receives the
+      same text. When the report-path input is set, this is that file
+      resolved against the workspace.
+    value: ${{ steps.scan.outputs.report-path }}
+  has-spike:
+    description: >-
+      The string true when spike-count is greater than zero, otherwise the
+      string false.
+    value: ${{ steps.scan.outputs.has-spike }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Scan logs for error spikes
+      id: scan
+      shell: bash
+      env:
+        PYTHONPATH: ${{ github.action_path }}/src
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_PATTERN: ${{ inputs.pattern }}
+        INPUT_WINDOW: ${{ inputs.window }}
+        INPUT_THRESHOLD: ${{ inputs.threshold }}
+        INPUT_MULTIPLIER: ${{ inputs.multiplier }}
+        INPUT_FAIL_ON_SPIKE: ${{ inputs.fail-on-spike }}
+        INPUT_REPORT_PATH: ${{ inputs.report-path }}
+        INPUT_JSON_PATH: ${{ inputs.json-path }}
+      run: python -m log_spike.action
