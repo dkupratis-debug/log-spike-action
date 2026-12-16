@@ -85,7 +85,7 @@ Exit 2 means the scan did not finish: the path input was empty, the pattern was 
 
 ## Sample job summary
 
-The block below is the Markdown the action appends to `$GITHUB_STEP_SUMMARY` for [`examples/logs/api-spike.log`](examples/logs/api-spike.log). The inputs are the defaults: the pattern in the table above, a 60 second window, a threshold of 10, and a multiplier of 3. The log is synthetic sample data, checked in so the example workflow can run it. The example workflow's "Sample log with a spike" job writes this report.
+The block below is the job summary from the [Sample log with a spike](https://github.com/dkupratis-debug/log-spike-action/actions/runs/49715933493/job/153147535659) job in [example workflow run 49715933493](https://github.com/dkupratis-debug/log-spike-action/actions/runs/49715933493). That job scanned [`examples/logs/api-spike.log`](examples/logs/api-spike.log) with the defaults: the pattern in the table above, a 60 second window, a threshold of 10, and a multiplier of 3. The log is synthetic sample data, checked in so the workflow can run it. The same text was written to the step log and to `$GITHUB_STEP_SUMMARY`.
 
 ```markdown
 Scanned `examples/logs/api-spike.log` with pattern `ERROR|CRITICAL|Traceback|FATAL`.
