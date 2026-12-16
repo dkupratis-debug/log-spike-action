@@ -1,0 +1,4 @@
+2024-03-01T12:00:01Z ERROR harbor-api request 1001 failed token=deadbeefcafe1234
+2024-03-01T12:00:02Z ERROR harbor-api request 88 failed token=0xabc123def456
+2024-03-01T12:00:03Z ERROR harbor-api request 7 failed token=550e8400-e29b-41d4-a716-446655440000
+2024-03-01T12:00:04Z CRITICAL harbor-api disk full on volume 9

@@ -62,6 +62,9 @@ local_settings.py
 db.sqlite3
 db.sqlite3-journal
 
+# Fixture logs are sample input for tests, not local runtime logs.
+!tests/fixtures/**/*.log
+
 # Flask stuff:
 instance/
 .webassets-cache
