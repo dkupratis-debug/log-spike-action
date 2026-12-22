@@ -1,6 +1,7 @@
 # log-spike-action
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![CI](https://github.com/dkupratis-debug/log-spike-action/actions/workflows/ci.yml/badge.svg)](https://github.com/dkupratis-debug/log-spike-action/actions/workflows/ci.yml)
 
 Scans log files for bursts of errors and appends a Markdown report to the GitHub Actions job summary.
 
