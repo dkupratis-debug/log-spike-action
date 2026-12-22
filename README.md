@@ -10,6 +10,15 @@ Logs with no timestamps have nothing to bucket. The action then compares the tot
 
 The scanner is the `log_spike` CLI. It uses Python 3.11 or newer and the standard library only. The composite action in `action.yml` runs that CLI.
 
+## Demo
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/demo-poster.png">
+  <img src="docs/demo.gif" alt="Terminal recording of python -m log_spike --paths examples/logs/api-spike.log. The scanner prints a Markdown report with 16 error lines, 2 error types, and 1 spike window from 2024-03-01T12:02:00+00:00 to 2024-03-01T12:03:00+00:00: count 12, baseline median 2, reason threshold+multiplier.">
+</picture>
+
+The clip is a local run of that command on [`examples/logs/api-spike.log`](examples/logs/api-spike.log). The tables are the scanner's standard output from that run.
+
 ## Quick start
 
 Release `v1` is available, and this repository has no GitHub Marketplace listing. From another repository, use `@v1`, or pin a full commit SHA for extra safety:
